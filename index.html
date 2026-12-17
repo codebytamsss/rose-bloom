@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rose Bloom — Love Has No Language</title>
+  <meta name="description" content="3D Particle Rose Bloom animation & interactive gift experience." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Arabic:wght@600;700&family=Noto+Sans+Devanagari:wght@600;700&family=Noto+Sans+KR:wght@600;700&family=Noto+Sans+Tamil:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Navigation Bar (hidden in Gift Mode) -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-title">rose_bloom.py</span>
+          <span class="brand-badge">3D Particle Bloom</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost" id="btn-gift-mode" title="Preview fullscreen romantic gift view">
+          <span class="btn-icon">🎁</span>
+          <span>Gift Mode</span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="btn-share-gift" title="Create a personalized gift link">
+          <span class="btn-icon">🔗</span>
+          <span>Share Gift Link</span>
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-run-top">
+          <span class="btn-icon">▶</span>
+          <span>Run Code</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Studio Split Layout -->
+    <main class="workspace" id="workspace">
+      <!-- Left: Python Code Panel -->
+      <section class="panel code-panel" id="code-panel" aria-label="Python Code Editor">
+        <div class="panel-header">
+          <div class="panel-tabs">
+            <span class="tab active">
+              <span class="tab-dot"></span>
+              rose_bloom.py
+            </span>
+          </div>
+          <div class="panel-tools">
+            <button type="button" class="btn-mini" id="btn-copy-code" title="Copy Python code">Copy</button>
+            <button type="button" class="btn-mini" id="btn-download-py" title="Download rose_bloom.py">Download .py</button>
+            <button type="button" class="btn-mini" id="btn-reset-code" title="Restore original code">Reset</button>
+          </div>
+        </div>
+
+        <div class="editor-wrap">
+          <div class="line-numbers" id="line-numbers" aria-hidden="true"></div>
+          <div class="code-area-stack">
+            <pre class="code-highlight" id="code-highlight" aria-hidden="true"><code id="code-highlight-inner"></code></pre>
+            <textarea
+              id="code-editor"
+              class="code-editor"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              autocorrect="off"
+              aria-label="Python source code"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="editor-hint">
+          <span>Tip: Edit <code>LOVE_PHRASES</code> or <code>closing_quote</code> above and click <strong>Run Code</strong>.</span>
+          <span id="particle-stats">16,164 particles · 360 frames</span>
+        </div>
+      </section>
+
+      <!-- Right: Live Video / Canvas Output Panel -->
+      <section class="panel output-panel" id="output-panel" aria-label="Animation Output">
+        <div class="panel-header output-header">
+          <div class="panel-tabs">
+            <span class="tab active">
+              <span class="live-indicator" id="live-indicator"></span>
+              Output Preview
+            </span>
+          </div>
+          <div class="panel-tools">
+            <select id="speed-select" class="select-mini" aria-label="Playback speed">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1.0×</option>
+              <option value="1.5">1.5×</option>
+              <option value="2">2.0×</option>
+            </select>
+            <button type="button" class="btn-mini" id="btn-fullscreen-stage" title="Open Gift Mode">Fullscreen</button>
+          </div>
+        </div>
+
+        <div class="stage-viewport" id="stage-viewport">
+          <!-- Gift Mode Top Pill (only visible in Gift Mode) -->
+          <div class="gift-banner hidden" id="gift-banner">
+            <span class="gift-to-pill" id="gift-to-pill">For Someone Special</span>
+          </div>
+
+          <div class="canvas-frame" id="canvas-frame">
+            <canvas id="rose-canvas"></canvas>
+
+            <!-- Subtle Gift Replay Overlay at end of animation in Gift Mode -->
+            <div class="gift-end-controls hidden" id="gift-end-controls">
+              <button type="button" class="btn-gift-replay" id="btn-gift-replay">
+                ↻ Watch Again
+              </button>
+            </div>
+          </div>
+
+          <!-- Gift Mode Corner Controls -->
+          <div class="gift-corner-bar hidden" id="gift-corner-bar">
+            <button type="button" class="btn-gift-subtle" id="btn-gift-playpause" title="Play / Pause">⏸</button>
+            <button type="button" class="btn-gift-subtle" id="btn-gift-replay-mini" title="Replay">↻</button>
+            <button type="button" class="btn-gift-subtle" id="btn-exit-gift" title="Show Code Studio">&lt;/&gt; Code</button>
+          </div>
+        </div>
+
+        <!-- Playback Controls & Scrubber (Studio Mode) -->
+        <div class="player-bar" id="player-bar">
+          <div class="player-buttons">
+            <button type="button" class="btn-icon-ctrl" id="btn-play-pause" title="Play / Pause">▶</button>
+            <button type="button" class="btn-icon-ctrl" id="btn-replay" title="Run from start">↻</button>
+          </div>
+
+          <div class="scrubber-wrap">
+            <input
+              type="range"
+              id="timeline-scrubber"
+              class="scrubber"
+              min="0"
+              max="359"
+              value="0"
+              aria-label="Animation frame scrubber"
+            />
+            <div class="stage-ticks" aria-hidden="true">
+              <span data-stage="0">1·Cluster</span>
+              <span data-stage="65">2·Stem</span>
+              <span data-stage="118">3·Bloom</span>
+              <span data-stage="202">4-5·Languages</span>
+              <span data-stage="285">6·Closing</span>
+            </div>
+          </div>
+
+          <div class="frame-readout" id="frame-readout">0 / 360</div>
+        </div>
+
+        <!-- Console Output -->
+        <div class="console-box" id="console-box" aria-live="polite">
+          <div class="console-line muted">$ python3 rose_bloom.py</div>
+          <div class="console-line" id="console-status">Ready. Click <strong>Run Code</strong> to render the 3D rose animation.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Share / Personalize Gift Link Modal -->
+  <div class="modal-backdrop hidden" id="share-modal" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="share-modal-title">Create a Gift Link</h2>
+        <button type="button" class="btn-close" id="btn-close-modal" aria-label="Close">×</button>
+      </div>
+      <p class="modal-desc">
+        Send this link after deploying on Vercel. Anyone who opens it will see the fullscreen rose animation directly — no code editor in the way.
+      </p>
+
+      <label class="field-label" for="gift-to-input">Recipient Name (optional)</label>
+      <input
+        type="text"
+        id="gift-to-input"
+        class="field-input"
+        placeholder="e.g. Sarah, My Love, Bestie..."
+        maxlength="40"
+      />
+
+      <label class="field-label" for="gift-quote-input">Closing Quote (optional)</label>
+      <textarea
+        id="gift-quote-input"
+        class="field-input field-textarea"
+        rows="2"
+        placeholder="Love has no language,&#10;yet every language knows how to express it."
+        maxlength="140"
+      ></textarea>
+
+      <label class="field-label" for="gift-url-output">Your Gift Link</label>
+      <div class="copy-row">
+        <input type="text" id="gift-url-output" class="field-input mono" readonly />
+        <button type="button" class="btn btn-primary" id="btn-copy-gift-url">Copy</button>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="btn-open-gift-preview">Preview Gift Link</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
