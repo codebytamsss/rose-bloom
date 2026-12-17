@@ -1,0 +1,9 @@
+{
+  "name": "rose-bloom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "3D Particle Rose Bloom interactive web studio & gift site",
+  "scripts": {
+    "build": "echo 'Static assets ready in public/'"
+  }
+}
